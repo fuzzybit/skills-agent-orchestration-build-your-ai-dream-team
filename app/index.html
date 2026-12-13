@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A clear, at-a-glance view of project status, priorities, and recent activity."
+    />
+    <meta name="theme-color" content="#102e38" />
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="dashboard-header">
+        <div class="dashboard-header__brand">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+          <p class="eyebrow">Portfolio overview</p>
+        </div>
+        <div class="dashboard-header__content">
+          <div>
+            <p class="eyebrow dashboard-header__eyebrow">A clearer view of what's moving</p>
+            <h1>Project Pulse</h1>
+            <p class="dashboard-header__intro">
+              The latest signal from every project, all in one place.
+            </p>
+          </div>
+          <div class="dashboard-header__aside" aria-label="Dashboard status">
+            <span class="live-indicator">Live overview</span>
+            <p>One portfolio. Every next step.</p>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <section class="portfolio-heading" aria-labelledby="portfolio-title">
+          <div>
+            <p class="eyebrow">Your workspace</p>
+            <h2 id="portfolio-title">Projects in motion</h2>
+          </div>
+          <p id="project-count" class="project-count" aria-live="polite">
+            Loading portfolio...
+          </p>
+        </section>
+
+        <p id="feedback" class="feedback" role="status" aria-live="polite">
+          Loading project data...
+        </p>
+        <section
+          id="dashboard"
+          class="dashboard"
+          aria-label="Project portfolio"
+          aria-busy="true"
+        ></section>
+      </main>
+
+      <footer class="page-footer">
+        <span class="footer-mark" aria-hidden="true"></span>
+        <p>Small steps add up to meaningful progress.</p>
+      </footer>
+    </div>
+    <script>
+      const requiredFields = [
+        "name",
+        "owner",
+        "status",
+        "recentActivity",
+        "priority",
+        "summary",
+      ];
+
+      const dashboard = document.querySelector("#dashboard");
+      const feedback = document.querySelector("#feedback");
+      const projectCount = document.querySelector("#project-count");
+
+      function validateProjects(data) {
+        if (!data || typeof data !== "object" || !Array.isArray(data.projects)) {
+          throw new Error('Expected project data to contain a "projects" array.');
+        }
+
+        data.projects.forEach((project, index) => {
+          const validProject =
+            project &&
+            typeof project === "object" &&
+            requiredFields.every(
+              (field) =>
+                typeof project[field] === "string" &&
+                project[field].trim().length > 0,
+            );
+
+          if (!validProject) {
+            throw new Error(
+              `Project ${index + 1} is missing one or more required text fields.`,
+            );
+          }
+        });
+
+        return data.projects;
+      }
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const topline = document.createElement("div");
+        topline.className = "project-card__topline";
+
+        const status = createTextElement("span", "status-badge", project.status);
+        status.dataset.status = project.status
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+
+        const priority = createTextElement(
+          "span",
+          "priority-badge",
+          `${project.priority} priority`,
+        );
+        priority.dataset.priority = project.priority
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-");
+
+        topline.append(status, priority);
+
+        const name = createTextElement("h3", "project-card__name", project.name);
+        const owner = createTextElement(
+          "p",
+          "project-card__owner",
+          `Owned by ${project.owner}`,
+        );
+
+        const metadata = document.createElement("dl");
+        metadata.className = "project-card__meta";
+
+        const statusRow = document.createElement("div");
+        statusRow.append(
+          createTextElement("dt", "", "Status"),
+          createTextElement("dd", "", project.status),
+        );
+
+        const activityRow = document.createElement("div");
+        activityRow.append(
+          createTextElement("dt", "", "Recent activity"),
+          createTextElement("dd", "", project.recentActivity),
+        );
+
+        const priorityRow = document.createElement("div");
+        priorityRow.append(
+          createTextElement("dt", "", "Priority"),
+          createTextElement("dd", "", project.priority),
+        );
+
+        metadata.append(statusRow, activityRow, priorityRow);
+
+        const summary = createTextElement(
+          "p",
+          "project-card__summary",
+          project.summary,
+        );
+
+        card.append(topline, name, owner, metadata, summary);
+        return card;
+      }
+
+      function showEmptyState() {
+        projectCount.textContent = "0 projects";
+
+        const emptyState = document.createElement("div");
+        emptyState.className = "empty-state";
+        emptyState.append(
+          createTextElement("h3", "", "No projects yet"),
+          createTextElement(
+            "p",
+            "",
+            "Projects will appear here when they are added to the portfolio.",
+          ),
+        );
+        dashboard.replaceChildren(emptyState);
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(
+              `Project data request failed with status ${response.status}.`,
+            );
+          }
+
+          const projects = validateProjects(await response.json());
+          dashboard.setAttribute("aria-busy", "false");
+
+          if (projects.length === 0) {
+            showEmptyState();
+            feedback.hidden = true;
+            return;
+          }
+
+          dashboard.replaceChildren(...projects.map(createProjectCard));
+          projectCount.textContent = `${projects.length} ${
+            projects.length === 1 ? "project" : "projects"
+          }`;
+          feedback.hidden = true;
+        } catch (error) {
+          console.error("Unable to load Project Pulse project data.", error);
+          dashboard.setAttribute("aria-busy", "false");
+          dashboard.replaceChildren();
+          projectCount.textContent = "Portfolio unavailable";
+          feedback.className = "feedback feedback--error";
+          feedback.setAttribute("role", "alert");
+          feedback.textContent =
+            error instanceof Error
+              ? `We couldn't load the project data. ${error.message}`
+              : "We couldn't load the project data. Please check the project data file.";
+          feedback.hidden = false;
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

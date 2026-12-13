@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Agent orchestration guide",
+      "owner": "Mona",
+      "status": "In Review",
+      "recentActivity": "Accessibility pass completed today",
+      "priority": "High",
+      "summary": "A practical guide to assembling focused agent teams and coordinating work."
+    },
+    {
+      "name": "Contributor launchpad",
+      "owner": "Avery Chen",
+      "status": "Active",
+      "recentActivity": "Onboarding flow updated yesterday",
+      "priority": "Medium",
+      "summary": "A simpler first-run experience to help new contributors find their next step."
+    },
+    {
+      "name": "Project Pulse dashboard",
+      "owner": "Jordan Lee",
+      "status": "Planning",
+      "recentActivity": "Project data contract agreed this week",
+      "priority": "High",
+      "summary": "A shared view of project health, ownership, priorities, and recent progress."
+    },
+    {
+      "name": "Documentation refresh",
+      "owner": "Sam Rivera",
+      "status": "On Hold",
+      "recentActivity": "Waiting on updated screenshots",
+      "priority": "Low",
+      "summary": "A focused content review to keep contributor documentation accurate and clear."
+    },
+    {
+      "name": "Feedback loop",
+      "owner": "Taylor Kim",
+      "status": "Active",
+      "recentActivity": "Interview notes summarized this morning",
+      "priority": "Medium",
+      "summary": "Turning contributor feedback into small, measurable product improvements."
+    }
+  ]
+}
