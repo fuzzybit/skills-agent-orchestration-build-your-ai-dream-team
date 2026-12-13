@@ -131,5 +131,6 @@ The dashboard should help contributors quickly understand Mona's team projects. 
 - Make sure `app/project-data.json` includes project data.
 - Make sure **Run Project Pulse Dashboard** opens the app in a browser.
 - Make sure you pushed your commit.
+-
 
 </details>
