@@ -1,4 +1,4 @@
-# Agent team
+# Project Pulse Agent team
 
 This agent team's goal is to design and plan the creation of a working dashboard to display GitHub repositories and their various settings, statuses and properties.
 
