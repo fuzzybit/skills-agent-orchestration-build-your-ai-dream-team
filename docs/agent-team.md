@@ -30,5 +30,5 @@ This agent team's goal is to design and plan the creation of a working dashboard
 ### Coder Agent
 
 - purpose: writing all code, markup, markdown, data and configuration artifacts
-- model: GPT 5.5
+- model: GPT-5.5
 - definition: .github/agents/coder.agent.md
